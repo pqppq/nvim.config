@@ -10,6 +10,21 @@ vim.keymap.set('n', '<C-s>', ':w<CR>', { silent = true })
 vim.keymap.set('n', '<C-c>', '"+yiw') -- yank word under cursor
 vim.keymap.set('n', '<Space>b', ':b <C-d>')
 vim.keymap.set('n', '<Space>q', ':copen <CR>')
+-- toggle: fold all lines that do not match the last search pattern
+vim.keymap.set('n', '<Space>h', function()
+  if vim.w.nomatch_fold then
+    for k, v in pairs(vim.w.nomatch_fold) do vim.wo[k] = v end
+    vim.w.nomatch_fold = nil
+    return
+  end
+  local saved = {}
+  for _, k in ipairs({ 'foldmethod', 'foldexpr', 'foldminlines', 'foldlevel' }) do saved[k] = vim.wo[k] end
+  vim.w.nomatch_fold = saved
+  vim.wo.foldmethod = 'expr'
+  vim.wo.foldexpr = 'getline(v:lnum) !~ @/'
+  vim.wo.foldminlines = 0
+  vim.wo.foldlevel = 0
+end)
 vim.keymap.set('i', 'jk', '<Esc>')
 vim.keymap.set('i', '<C-o>', '()<Left>')
 vim.keymap.set('i', '<C-l>', '{}<Left>')
